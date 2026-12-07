@@ -79,6 +79,14 @@ body {
   border-color: var(--color-duo-line);
   color: var(--color-duo-blue);
 }
+.btn-red {
+  background: var(--color-duo-red);
+  border-color: var(--color-duo-red-dark);
+  color: #fff;
+}
+.btn-red:not(:disabled):hover {
+  filter: brightness(1.05);
+}
 .btn-locked {
   background: #e5e5e5;
   border-color: #c8c8c8;

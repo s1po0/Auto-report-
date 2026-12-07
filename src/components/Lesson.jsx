@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { CheckCircle2, Heart, X, XCircle } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CheckCircle2, Gem, Heart, X, XCircle } from 'lucide-react'
 import { buildExercises, evaluate, isEmptyAnswer } from '../lib/exercises'
 import { stopSpeak } from '../lib/speech'
 import { sounds } from '../lib/sound'
@@ -12,13 +12,30 @@ function emptyAnswer(ex) {
   return null
 }
 
-export default function Lesson({ course, lesson, hearts, setHearts, onFinish, onExit }) {
+export default function Lesson({
+  course,
+  lesson,
+  hearts,
+  setHearts,
+  gems,
+  onRefill,
+  onFinish,
+  onExit,
+}) {
   const exercises = useMemo(() => buildExercises(course, lesson), [course.id, lesson.id])
   const [i, setI] = useState(0)
   const [answer, setAnswer] = useState(() => emptyAnswer(exercises[0]))
   const [checked, setChecked] = useState(false)
   const [result, setResult] = useState(null)
   const [stats, setStats] = useState({ correct: 0, wrong: 0 })
+  const [showHearts, setShowHearts] = useState(false)
+  const [confirmExit, setConfirmExit] = useState(false)
+
+  const prevHearts = useRef(hearts)
+  useEffect(() => {
+    if (prevHearts.current > 0 && hearts === 0) setShowHearts(true)
+    prevHearts.current = hearts
+  }, [hearts])
 
   const ex = exercises[i]
   const isLast = i === exercises.length - 1
@@ -68,7 +85,7 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
       {/* header */}
       <div className="mx-auto w-full max-w-4xl px-4 pt-5 flex items-center gap-3">
         <button
-          onClick={onExit}
+          onClick={() => setConfirmExit(true)}
           className="w-10 h-10 rounded-xl grid place-items-center text-duo-muted hover:bg-gray-100"
           title="دەرچون"
         >
@@ -80,10 +97,13 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
             style={{ width: `${progress}%` }}
           />
         </div>
-        <span className="flex items-center gap-1 font-extrabold text-duo-red">
+        <button
+          onClick={() => hearts === 0 && setShowHearts(true)}
+          className="flex items-center gap-1 font-extrabold text-duo-red"
+        >
           <Heart size={20} fill="currentColor" />
           {hearts}
-        </span>
+        </button>
       </div>
 
       {/* body */}
@@ -139,7 +159,7 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
             </>
           ) : (
             <>
-              <button onClick={onExit} className="btn-3d btn-ghost">
+              <button onClick={() => setConfirmExit(true)} className="btn-3d btn-ghost">
                 بازدان
               </button>
               <button
@@ -153,6 +173,57 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
           )}
         </div>
       </div>
+
+      {/* exit confirm */}
+      {confirmExit && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center px-4" onClick={() => setConfirmExit(false)}>
+          <div className="card w-full max-w-sm p-6 text-center animate-pop" onClick={(e) => e.stopPropagation()}>
+            <div className="text-5xl mb-3">🦉</div>
+            <h3 className="text-xl font-extrabold text-duo-ink mb-2">دەرچوون؟</h3>
+            <p className="text-sm text-duo-muted mb-5">پێشکەوتنی ئەم وانەیە لەدەست دەدەیت.</p>
+            <div className="flex flex-col gap-2">
+              <button onClick={onExit} className="btn-3d btn-red bg-duo-red border-duo-red-dark text-white w-full">
+                بەڵێ، دەرچوون
+              </button>
+              <button onClick={() => setConfirmExit(false)} className="btn-3d btn-green w-full">
+                نەخێر، مینەوە
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* hearts empty */}
+      {showHearts && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center px-4" onClick={() => setShowHearts(false)}>
+          <div className="card w-full max-w-sm p-6 text-center animate-pop" onClick={(e) => e.stopPropagation()}>
+            <div className="text-5xl mb-3 animate-wiggle">💔</div>
+            <h3 className="text-xl font-extrabold text-duo-ink mb-2">دڵەکان تەواو بوون!</h3>
+            <p className="text-sm text-duo-muted mb-5">
+              {gems >= 50
+                ? 'دەتوانیت بە ٥٠ ئەڵماس دڵەکان ڕێکبخەیتەوە و بەردەوام بیت.'
+                : 'ئەڵماسەکانت کەفایە نییە — وانەیەکی تر تاقی بکەوە یان کۆڕسەکە گۆڕە.'}
+            </p>
+            <div className="flex flex-col gap-2">
+              {gems >= 50 && (
+                <button
+                  onClick={() => {
+                    onRefill()
+                    setShowHearts(false)
+                  }}
+                  className="btn-3d btn-blue w-full flex items-center justify-center gap-2"
+                >
+                  <Gem size={18} />
+                  ڕێکخستنەوە بە ٥٠ ئەڵماس
+                </button>
+              )}
+              <button onClick={onExit} className="btn-3d btn-ghost w-full">
+                گەڕانەوە بۆ ماڵە
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

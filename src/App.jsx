@@ -111,6 +111,8 @@ export default function App() {
         lesson={lesson}
         hearts={state.hearts}
         setHearts={(h) => setState((s) => ({ ...s, hearts: h }))}
+        gems={state.gems}
+        onRefill={handleRefill}
         onFinish={handleLessonFinish}
         onExit={() => setScreen('home')}
       />
