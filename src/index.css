@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  --color-duo-green: #58cc02;
+  --color-duo-green-dark: #58a700;
+  --color-duo-green-soft: #d7ffb8;
+  --color-duo-blue: #1cb0f6;
+  --color-duo-blue-dark: #1899d6;
+  --color-duo-blue-soft: #ddf4ff;
+  --color-duo-yellow: #ffc800;
+  --color-duo-yellow-soft: #fff3c2;
+  --color-duo-red: #ff4b4b;
+  --color-duo-red-dark: #ea2b2b;
+  --color-duo-red-soft: #ffe3e3;
+  --color-duo-purple: #ce82ff;
+  --color-duo-orange: #ff9600;
+  --color-duo-ink: #3c3c3c;
+  --color-duo-muted: #777777;
+  --color-duo-line: #e5e5e5;
+  --color-duo-bg: #f7f9fa;
+  --font-sans: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-duo-bg);
+  color: var(--color-duo-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 3D Duolingo-style button */
+.btn-3d {
+  border-radius: 1rem;
+  font-weight: 800;
+  padding: 0.8rem 1.1rem;
+  border-bottom-width: 4px;
+  border-bottom-style: solid;
+  transition: transform 0.06s ease, filter 0.12s ease, border-bottom-width 0.06s ease;
+  user-select: none;
+}
+.btn-3d:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+.btn-3d:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-3d:disabled:active {
+  transform: none;
+  border-bottom-width: 4px;
+}
+
+.btn-green {
+  background: var(--color-duo-green);
+  border-color: var(--color-duo-green-dark);
+  color: #fff;
+}
+.btn-green:not(:disabled):hover {
+  filter: brightness(1.05);
+}
+
+.btn-blue {
+  background: var(--color-duo-blue);
+  border-color: var(--color-duo-blue-dark);
+  color: #fff;
+}
+.btn-blue:not(:disabled):hover {
+  filter: brightness(1.05);
+}
+
+.btn-ghost {
+  background: #fff;
+  border-color: var(--color-duo-line);
+  color: var(--color-duo-blue);
+}
+
+.card {
+  background: #fff;
+  border: 2px solid var(--color-duo-line);
+  border-radius: 1.25rem;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop {
+  animation: pop 0.25s ease-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.animate-shake {
+  animation: shake 0.25s ease-in-out;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(28, 176, 246, 0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(28, 176, 246, 0); }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.6s ease-out infinite;
+}
