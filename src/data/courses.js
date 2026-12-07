@@ -17,6 +17,7 @@ export const courses = [
       {
         id: 's-u1',
         title: 'سڵاو و ڕێزەکان',
+        description: 'لە سڵاوکردن و ڕێزەکان دەست پێدەکەین',
         icon: '👋',
         lessons: [
           {
@@ -75,6 +76,7 @@ export const courses = [
       {
         id: 's-u2',
         title: 'ژمارەکان',
+        description: 'ژمارەکان بۆ ژمێرین و باسکردن',
         icon: '🔢',
         lessons: [
           {
@@ -127,6 +129,7 @@ export const courses = [
       {
         id: 's-u3',
         title: 'خێزان',
+        description: 'ناوی کەسەکان و خێزان',
         icon: '👨‍👩‍👧',
         lessons: [
           {
@@ -180,6 +183,7 @@ export const courses = [
       {
         id: 's-u4',
         title: 'خواردن و خواردنەوە',
+        description: 'خواردن و خواردنەوەی ڕۆژانە',
         icon: '🍎',
         lessons: [
           {
@@ -232,6 +236,7 @@ export const courses = [
       {
         id: 's-u5',
         title: 'ڕەنگەکان',
+        description: 'ڕەنگەکان لە ژیاندا',
         icon: '🎨',
         lessons: [
           {
@@ -286,6 +291,7 @@ export const courses = [
       {
         id: 's-u6',
         title: 'لە شاردا',
+        description: 'شوێنەکان و ڕێنمایی لە شاردا',
         icon: '🏙️',
         lessons: [
           {
@@ -335,6 +341,62 @@ export const courses = [
           },
         ],
       },
+      {
+        id: 's-u7',
+        title: 'پرسیار و وەڵام',
+        description: 'پرسیارکردن و وەڵامدان لە ڕێگادا',
+        icon: '❓',
+        lessons: [
+          {
+            id: 's7-l1',
+            title: 'لە کوێیە؟',
+            vocab: [
+              w('لە کوێیە؟', 'Where is it?'),
+              w('لەوێیە', 'It is there'),
+              w('لە نزیکەیە', 'It is near'),
+              w('لە دوورە', 'It is far'),
+              w('بەڵێ', 'Yes'),
+              w('نەخێر', 'No'),
+            ],
+            sentences: [
+              w('هۆتل لە کوێیە؟', 'Where is the hotel?'),
+              w('لەوێیە.', 'It is there.'),
+            ],
+          },
+          {
+            id: 's7-l2',
+            title: 'ڕێنمایی و ڕێگا',
+            vocab: [
+              w('ڕاست', 'Right'),
+              w('چەپ', 'Left'),
+              w('بپەڕێنە', 'Turn'),
+              w('بنێ', 'Stop'),
+              w('بەردەوام بە', 'Continue'),
+              w('لێرە', 'Here'),
+            ],
+            sentences: [
+              w('بپەڕێنە بۆ ڕاست.', 'Turn right.'),
+              w('بەردەوام بە.', 'Continue straight.'),
+            ],
+          },
+          {
+            id: 's7-l3',
+            title: 'کات و ڕۆژ',
+            vocab: [
+              w('بەیانی', 'Morning'),
+              w('نیوەڕۆ', 'Noon'),
+              w('ئێوارە', 'Evening'),
+              w('شەو', 'Night'),
+              w('ئەمڕۆ', 'Today'),
+              w('سبەی', 'Tomorrow'),
+            ],
+            sentences: [
+              w('بەیانیت باش.', 'Good morning.'),
+              w('ئێوارەت باش.', 'Good evening.'),
+            ],
+          },
+        ],
+      },
     ],
   },
   {
@@ -350,6 +412,7 @@ export const courses = [
       {
         id: 'e-u1',
         title: 'سڵاو و ڕێزەکان',
+        description: 'سڵاو و ڕێزەکان بە ئینگلیزی',
         icon: '👋',
         lessons: [
           {
@@ -405,6 +468,7 @@ export const courses = [
       {
         id: 'e-u2',
         title: 'ژمارەکان',
+        description: 'ژمارەکان بە ئینگلیزی',
         icon: '🔢',
         lessons: [
           {
@@ -457,6 +521,7 @@ export const courses = [
       {
         id: 'e-u3',
         title: 'خێزان',
+        description: 'خێزان و کەسەکان بە ئینگلیزی',
         icon: '👨‍👩‍👧',
         lessons: [
           {
@@ -512,6 +577,7 @@ export const courses = [
       {
         id: 'e-u4',
         title: 'خواردن و خواردنەوە',
+        description: 'خواردن و خواردنەوە بە ئینگلیزی',
         icon: '🍎',
         lessons: [
           {
@@ -564,6 +630,7 @@ export const courses = [
       {
         id: 'e-u5',
         title: 'ڕەنگەکان',
+        description: 'ڕەنگەکان بە ئینگلیزی',
         icon: '🎨',
         lessons: [
           {
@@ -618,6 +685,7 @@ export const courses = [
       {
         id: 'e-u6',
         title: 'لە شاردا',
+        description: 'شوێنەکان و ڕێنمایی بە ئینگلیزی',
         icon: '🏙️',
         lessons: [
           {
@@ -663,6 +731,62 @@ export const courses = [
             sentences: [
               w('Where is the hotel?', 'هۆتل لە کوێیە؟'),
               w('The park is there.', 'پارک لەوێیە.'),
+            ],
+          },
+        ],
+      },
+      {
+        id: 'e-u7',
+        title: 'پرسیار و وەڵام',
+        description: 'پرسیار و وەڵام بە ئینگلیزی',
+        icon: '❓',
+        lessons: [
+          {
+            id: 'e7-l1',
+            title: 'Where is it?',
+            vocab: [
+              w('Where is it?', 'لە کوێیە؟'),
+              w('It is there', 'لەوێیە'),
+              w('It is near', 'لە نزیکەیە'),
+              w('It is far', 'لە دوورە'),
+              w('Yes', 'بەڵێ'),
+              w('No', 'نەخێر'),
+            ],
+            sentences: [
+              w('Where is the hotel?', 'هۆتل لە کوێیە؟'),
+              w('It is there.', 'لەوێیە.'),
+            ],
+          },
+          {
+            id: 'e7-l2',
+            title: 'Directions',
+            vocab: [
+              w('Right', 'ڕاست'),
+              w('Left', 'چەپ'),
+              w('Turn', 'بپەڕێنە'),
+              w('Stop', 'بنێ'),
+              w('Continue', 'بەردەوام بە'),
+              w('Here', 'لێرە'),
+            ],
+            sentences: [
+              w('Turn right.', 'بپەڕێنە بۆ ڕاست.'),
+              w('Continue straight.', 'بەردەوام بە.'),
+            ],
+          },
+          {
+            id: 'e7-l3',
+            title: 'Times of day',
+            vocab: [
+              w('Morning', 'بەیانی'),
+              w('Noon', 'نیوەڕۆ'),
+              w('Evening', 'ئێوارە'),
+              w('Night', 'شەو'),
+              w('Today', 'ئەمڕۆ'),
+              w('Tomorrow', 'سبەی'),
+            ],
+            sentences: [
+              w('Good morning.', 'بەیانیت باش.'),
+              w('Good evening.', 'ئێوارەت باش.'),
             ],
           },
         ],

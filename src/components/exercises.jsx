@@ -1,37 +1,67 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Volume2 } from 'lucide-react'
 import { dirOf } from '../lib/format'
 import { hasVoice, speak } from '../lib/speech'
+import { sounds } from '../lib/sound'
 
-function PromptBox({ text, sub }) {
+function QuestionBubble({ text, sub }) {
   return (
-    <div className="card p-5 mb-6 text-center">
-      <div className="text-2xl sm:text-3xl font-extrabold text-duo-ink" dir={dirOf(text)}>
-        {text}
+    <div className="flex items-center gap-3 mb-6">
+      <div className="text-4xl animate-float shrink-0">🦉</div>
+      <div className="relative rounded-2xl border-2 border-duo-line bg-white px-4 py-3 shadow-sm">
+        <div className="text-lg font-extrabold text-duo-ink" dir={dirOf(text)}>
+          {text}
+        </div>
+        {sub && (
+          <div className="text-sm font-bold text-duo-muted mt-0.5" dir={dirOf(sub)}>
+            {sub}
+          </div>
+        )}
       </div>
-      {sub && <div className="text-sm text-duo-muted mt-2" dir={dirOf(sub)}>{sub}</div>}
     </div>
   )
 }
 
-function OptionButton({ label, state, onClick, disabled }) {
-  const base = 'w-full text-right px-4 py-3 rounded-2xl border-2 font-bold transition-colors'
-  let cls = 'border-duo-line bg-white text-duo-ink hover:bg-gray-50'
-  if (state === 'selected') cls = 'border-duo-blue bg-duo-blue-soft text-duo-ink'
-  if (state === 'correct') cls = 'border-duo-green bg-duo-green-soft text-duo-ink'
-  if (state === 'wrong') cls = 'border-duo-red bg-duo-red-soft text-duo-ink'
+function OptionCard({ label, index, state, onClick, disabled }) {
+  let cls = 'border-duo-line bg-white hover:bg-black/5'
+  if (state === 'selected') cls = 'border-duo-blue bg-duo-blue-soft'
+  if (state === 'correct') cls = 'border-duo-green bg-duo-green-soft'
+  if (state === 'wrong') cls = 'border-duo-red bg-duo-red-soft'
   return (
-    <button onClick={onClick} disabled={disabled} dir="auto" className={`${base} ${cls}`}>
-      {label}
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`relative w-full rounded-2xl border-2 border-b-4 p-4 pl-12 text-right font-bold transition-colors ${cls} ${
+        disabled ? 'pointer-events-none' : 'active:border-b-2'
+      }`}
+    >
+      <span
+        className={`absolute left-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-7 h-7 rounded-lg border-2 text-xs font-extrabold ${
+          state === 'correct'
+            ? 'border-duo-green text-duo-green-dark'
+            : state === 'wrong'
+              ? 'border-duo-red text-duo-red-dark'
+              : state === 'selected'
+                ? 'border-duo-blue text-duo-blue'
+                : 'border-duo-line text-duo-muted'
+        }`}
+      >
+        {index + 1}
+      </span>
+      <span dir="auto" className="leading-relaxed">
+        {label}
+      </span>
     </button>
   )
 }
 
 export function ChoiceExercise({ ex, answer, setAnswer, checked }) {
+  const title = ex.dir === 'tm' ? 'واتای ئەمە چییە؟' : 'وەڵامی ڕاست هەڵبژێرە'
   return (
     <div>
-      <h2 className="text-xl font-extrabold text-duo-ink mb-4">وەڵامی ڕاست هەڵبژێرە</h2>
-      <PromptBox text={ex.prompt} />
-      <div className="grid gap-3">
+      <h2 className="text-center text-xl font-extrabold text-duo-ink mb-5">{title}</h2>
+      <QuestionBubble text={ex.prompt} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {ex.options.map((opt, idx) => {
           let state = 'idle'
           if (checked) {
@@ -39,12 +69,71 @@ export function ChoiceExercise({ ex, answer, setAnswer, checked }) {
             else if (answer === idx) state = 'wrong'
           } else if (answer === idx) state = 'selected'
           return (
-            <OptionButton
+            <OptionCard
               key={idx}
               label={opt}
+              index={idx}
               state={state}
               disabled={checked}
-              onClick={() => setAnswer(idx)}
+              onClick={() => {
+                setAnswer(idx)
+                sounds.select()
+              }}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function ListenExercise({ ex, answer, setAnswer, checked }) {
+  const voiceAvailable = useMemo(() => hasVoice(ex.lang), [ex.lang])
+
+  useEffect(() => {
+    const t = setTimeout(() => speak(ex.sentence, ex.lang), 350)
+    return () => clearTimeout(t)
+  }, [ex.sentence, ex.lang])
+
+  return (
+    <div>
+      <h2 className="text-center text-xl font-extrabold text-duo-ink mb-5">
+        گوێ بگرە و وەڵام هەڵبژێرە
+      </h2>
+
+      <div className="flex flex-col items-center gap-4 mb-6">
+        <button
+          onClick={() => speak(ex.sentence, ex.lang)}
+          className="w-20 h-20 rounded-full bg-duo-blue text-white grid place-items-center border-b-4 border-duo-blue-dark hover:brightness-105 active:translate-y-0.5"
+          title="گوێگرتنەوە"
+        >
+          <Volume2 size={34} />
+        </button>
+        {!voiceAvailable && (
+          <div className="text-lg font-bold text-duo-ink" dir={dirOf(ex.sentence)}>
+            {ex.sentence}
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {ex.options.map((opt, idx) => {
+          let state = 'idle'
+          if (checked) {
+            if (idx === ex.answer) state = 'correct'
+            else if (answer === idx) state = 'wrong'
+          } else if (answer === idx) state = 'selected'
+          return (
+            <OptionCard
+              key={idx}
+              label={opt}
+              index={idx}
+              state={state}
+              disabled={checked}
+              onClick={() => {
+                setAnswer(idx)
+                sounds.select()
+              }}
             />
           )
         })}
@@ -62,24 +151,27 @@ export function BankExercise({ ex, answer = [], setAnswer, checked }) {
   const add = (idx) => {
     if (checked) return
     setAnswer([...chosen, idx])
+    sounds.select()
   }
   const remove = (idx) => {
     if (checked) return
     setAnswer(chosen.filter((i) => i !== idx))
+    sounds.click()
   }
 
   return (
     <div>
-      <h2 className="text-xl font-extrabold text-duo-ink mb-4">وەڵامەکە دروست بکە</h2>
-      <PromptBox text={ex.prompt} />
+      <h2 className="text-center text-xl font-extrabold text-duo-ink mb-5">وەڵامەکە دروست بکە</h2>
+      <QuestionBubble text={ex.prompt} />
 
-      <div className="min-h-16 p-3 mb-4 rounded-2xl border-2 border-dashed border-duo-line bg-white flex flex-wrap gap-2 items-center">
+      <div className="min-h-16 p-3 mb-5 rounded-2xl border-2 border-dashed border-duo-line bg-white flex flex-wrap gap-2 items-center">
         {chosen.length === 0 && <span className="text-gray-300 text-sm px-1">کلیک لە وشەکان بکە…</span>}
         {chosen.map((idx, order) => (
           <button
             key={`${idx}-${order}`}
             onClick={() => remove(idx)}
             className="px-3 py-2 rounded-xl bg-duo-blue text-white font-bold border-b-4 border-duo-blue-dark"
+            dir="auto"
           >
             {ex.bank[idx]}
           </button>
@@ -92,7 +184,7 @@ export function BankExercise({ ex, answer = [], setAnswer, checked }) {
             key={idx}
             onClick={() => add(idx)}
             dir="auto"
-            className="px-3 py-2 rounded-xl bg-white border-2 border-duo-line font-bold hover:bg-gray-50"
+            className="px-3 py-2 rounded-xl bg-white border-2 border-duo-line font-bold hover:bg-gray-50 active:border-b-2"
           >
             {word}
           </button>
@@ -117,13 +209,14 @@ export function MatchExercise({ ex, answer = {}, setAnswer, checked }) {
   })
 
   const handleRight = (pid) => {
-    if (checked || selectedLeft == null) return
-    if (matchedRight.has(pid)) return
+    if (checked || selectedLeft == null || matchedRight.has(pid)) return
     const newMap = { ...map, [selectedLeft]: pid }
     setAnswer(newMap)
     if (Number(selectedLeft) === Number(pid)) {
+      sounds.correct()
       setSelectedLeft(null)
     } else {
+      sounds.wrong()
       setWrong({ left: selectedLeft, right: pid })
       setTimeout(() => setWrong(null), 500)
       setSelectedLeft(null)
@@ -132,7 +225,9 @@ export function MatchExercise({ ex, answer = {}, setAnswer, checked }) {
 
   return (
     <div>
-      <h2 className="text-xl font-extrabold text-duo-ink mb-4">هەمان شتەکان پەیوەندی بە</h2>
+      <h2 className="text-center text-xl font-extrabold text-duo-ink mb-5">
+        هەمان شتەکان پەیوەندی بە
+      </h2>
       <div className="grid grid-cols-2 gap-3">
         <div className="grid gap-2 content-start">
           {ex.left.map((item) => {
@@ -144,15 +239,19 @@ export function MatchExercise({ ex, answer = {}, setAnswer, checked }) {
               <button
                 key={pid}
                 disabled={checked || isMatched}
-                onClick={() => !checked && setSelectedLeft(isSelected ? null : pid)}
-                className={`px-3 py-3 rounded-2xl border-2 font-bold transition-colors ${
+                onClick={() => {
+                  setSelectedLeft(isSelected ? null : pid)
+                  sounds.click()
+                }}
+                dir="auto"
+                className={`px-3 py-3 rounded-2xl border-2 border-b-4 font-bold transition-colors ${
                   isMatched
                     ? 'border-duo-green bg-duo-green-soft text-duo-ink'
                     : isSelected
                       ? 'border-duo-blue bg-duo-blue-soft'
                       : isWrong
                         ? 'border-duo-red bg-duo-red-soft animate-shake'
-                        : 'border-duo-line bg-white hover:bg-gray-50'
+                        : 'border-duo-line bg-white hover:bg-black/5'
                 }`}
               >
                 {item.text}
@@ -170,12 +269,13 @@ export function MatchExercise({ ex, answer = {}, setAnswer, checked }) {
                 key={pid}
                 disabled={checked || isMatched}
                 onClick={() => handleRight(pid)}
-                className={`px-3 py-3 rounded-2xl border-2 font-bold transition-colors ${
+                dir="auto"
+                className={`px-3 py-3 rounded-2xl border-2 border-b-4 font-bold transition-colors ${
                   isMatched
                     ? 'border-duo-green bg-duo-green-soft text-duo-ink'
                     : isWrong
                       ? 'border-duo-red bg-duo-red-soft animate-shake'
-                      : 'border-duo-line bg-white hover:bg-gray-50'
+                      : 'border-duo-line bg-white hover:bg-black/5'
                 }`}
               >
                 {item.text}
@@ -188,61 +288,12 @@ export function MatchExercise({ ex, answer = {}, setAnswer, checked }) {
   )
 }
 
-export function ListenExercise({ ex, answer, setAnswer, checked }) {
-  const voiceAvailable = useMemo(() => hasVoice(ex.lang), [ex.lang])
-
-  useEffect(() => {
-    const t = setTimeout(() => speak(ex.sentence, ex.lang), 350)
-    return () => clearTimeout(t)
-  }, [ex.sentence, ex.lang])
-
-  return (
-    <div>
-      <h2 className="text-xl font-extrabold text-duo-ink mb-4">گوێ بگرە و وەڵام هەڵبژێرە</h2>
-
-      <div className="card p-6 mb-6 text-center">
-        <button
-          onClick={() => speak(ex.sentence, ex.lang)}
-          className="w-20 h-20 rounded-full bg-duo-blue text-white text-3xl grid place-items-center border-b-4 border-duo-blue-dark hover:brightness-105 active:translate-y-0.5"
-          title="گوێگرتنەوە"
-        >
-          🔊
-        </button>
-        {!voiceAvailable && (
-          <div className="mt-4 text-lg font-bold text-duo-ink" dir={dirOf(ex.sentence)}>
-            {ex.sentence}
-          </div>
-        )}
-      </div>
-
-      <div className="grid gap-3">
-        {ex.options.map((opt, idx) => {
-          let state = 'idle'
-          if (checked) {
-            if (idx === ex.answer) state = 'correct'
-            else if (answer === idx) state = 'wrong'
-          } else if (answer === idx) state = 'selected'
-          return (
-            <OptionButton
-              key={idx}
-              label={opt}
-              state={state}
-              disabled={checked}
-              onClick={() => setAnswer(idx)}
-            />
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 export function WriteExercise({ ex, answer = '', setAnswer, checked }) {
   const correct = checked && answer.trim().toLowerCase() === ex.answer.trim().toLowerCase()
   return (
     <div>
-      <h2 className="text-xl font-extrabold text-duo-ink mb-4">وەڵامەکە بنووسە</h2>
-      <PromptBox text={ex.prompt} />
+      <h2 className="text-center text-xl font-extrabold text-duo-ink mb-5">وەڵامەکە بنووسە</h2>
+      <QuestionBubble text={ex.prompt} />
       <input
         value={answer}
         disabled={checked}
@@ -258,13 +309,14 @@ export function WriteExercise({ ex, answer = '', setAnswer, checked }) {
         }`}
       />
       {checked && !correct && (
-        <div className="mt-3 text-sm font-bold text-duo-green">
+        <div className="mt-3 text-sm font-bold text-duo-green-dark">
           وەڵامی ڕاست: <span dir="auto">{ex.answer}</span>
         </div>
       )}
     </div>
   )
 }
+
 
 export function ExerciseRenderer(props) {
   switch (props.ex.type) {

@@ -12,8 +12,9 @@
   --color-duo-red: #ff4b4b;
   --color-duo-red-dark: #ea2b2b;
   --color-duo-red-soft: #ffe3e3;
-  --color-duo-purple: #ce82ff;
   --color-duo-orange: #ff9600;
+  --color-duo-orange-soft: #ffe9c2;
+  --color-duo-purple: #ce82ff;
   --color-duo-ink: #3c3c3c;
   --color-duo-muted: #777777;
   --color-duo-line: #e5e5e5;
@@ -34,14 +35,15 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 3D Duolingo-style button */
+/* ---------- buttons ---------- */
 .btn-3d {
   border-radius: 1rem;
   font-weight: 800;
   padding: 0.8rem 1.1rem;
   border-bottom-width: 4px;
   border-bottom-style: solid;
-  transition: transform 0.06s ease, filter 0.12s ease, border-bottom-width 0.06s ease;
+  transition: transform 0.06s ease, filter 0.12s ease, border-bottom-width 0.06s ease,
+    background-color 0.12s ease;
   user-select: none;
 }
 .btn-3d:active {
@@ -56,7 +58,6 @@ body {
   transform: none;
   border-bottom-width: 4px;
 }
-
 .btn-green {
   background: var(--color-duo-green);
   border-color: var(--color-duo-green-dark);
@@ -65,7 +66,6 @@ body {
 .btn-green:not(:disabled):hover {
   filter: brightness(1.05);
 }
-
 .btn-blue {
   background: var(--color-duo-blue);
   border-color: var(--color-duo-blue-dark);
@@ -74,19 +74,31 @@ body {
 .btn-blue:not(:disabled):hover {
   filter: brightness(1.05);
 }
-
 .btn-ghost {
   background: #fff;
   border-color: var(--color-duo-line);
   color: var(--color-duo-blue);
 }
+.btn-locked {
+  background: #e5e5e5;
+  border-color: #c8c8c8;
+  color: #a0a0a0;
+}
 
+/* ---------- surfaces ---------- */
 .card {
   background: #fff;
   border: 2px solid var(--color-duo-line);
   border-radius: 1.25rem;
 }
+.sidebar-card {
+  background: #fff;
+  border: 2px solid var(--color-duo-line);
+  border-radius: 1.25rem;
+  padding: 1rem;
+}
 
+/* ---------- animations ---------- */
 @keyframes pop {
   0% { transform: scale(0.6); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
@@ -104,10 +116,67 @@ body {
   animation: shake 0.25s ease-in-out;
 }
 
+@keyframes bounce-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.animate-bounce-soft {
+  animation: bounce-soft 1.2s ease-in-out infinite;
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float {
+  animation: float-y 2.4s ease-in-out infinite;
+}
+
 @keyframes pulse-ring {
   0% { box-shadow: 0 0 0 0 rgba(28, 176, 246, 0.45); }
   100% { box-shadow: 0 0 0 14px rgba(28, 176, 246, 0); }
 }
 .animate-pulse-ring {
   animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@keyframes slide-up {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-slide-up {
+  animation: slide-up 0.25s ease-out;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.animate-wiggle {
+  animation: wiggle 1s ease-in-out infinite;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+}
+
+/* ---------- progress ring ---------- */
+.ring-track {
+  stroke: #e5e5e5;
+}
+.ring-fill {
+  stroke: var(--color-duo-green);
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+/* ---------- lesson path ---------- */
+.lesson-node {
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.lesson-node:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+.lesson-node:not(:disabled):active {
+  transform: translateY(2px);
 }

@@ -9,6 +9,7 @@ export const defaultState = () => ({
   streak: 0,
   lastDay: null,
   sound: true,
+  daily: { date: null, xp: 0 },
   progress: {},
 })
 

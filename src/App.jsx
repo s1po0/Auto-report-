@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getCourse } from './data/courses'
 import { loadState, resetState, saveState, todayStr, yesterdayStr } from './lib/store'
 import { initSpeech, setMuted } from './lib/speech'
+import { setSoundMuted } from './lib/sound'
 import TopBar from './components/TopBar'
 import Onboarding from './components/Onboarding'
 import Home from './components/Home'
@@ -11,7 +12,7 @@ import ProfileModal from './components/ProfileModal'
 
 export default function App() {
   const [state, setState] = useState(loadState)
-  const [screen, setScreen] = useState(loadState().started ? 'home' : 'onboarding')
+  const [screen, setScreen] = useState(() => (loadState().started ? 'home' : 'onboarding'))
   const [lesson, setLesson] = useState(null)
   const [lastResult, setLastResult] = useState(null)
   const [lastRewards, setLastRewards] = useState(null)
@@ -27,6 +28,7 @@ export default function App() {
 
   useEffect(() => {
     setMuted(!state.sound)
+    setSoundMuted(!state.sound)
   }, [state.sound])
 
   const course = getCourse(state.courseId)
@@ -59,6 +61,10 @@ export default function App() {
         streak = lastDay === yesterdayStr() ? streak + 1 : 1
         lastDay = today
       }
+      const daily =
+        s.daily?.date === today
+          ? { date: today, xp: (s.daily?.xp || 0) + xp }
+          : { date: today, xp }
       const courseProg = s.progress[course.id]?.lessons || {}
       const prevStars = courseProg[lesson.id]?.stars || 0
       const lessons = {
@@ -72,6 +78,7 @@ export default function App() {
         hearts: 5,
         streak,
         lastDay,
+        daily,
         progress: { ...s.progress, [course.id]: { lessons } },
       }
     })
@@ -110,15 +117,15 @@ export default function App() {
     )
   }
 
-  if (screen === 'results' && lastResult && lastRewards) {
-    return (
-      <>
-        <TopBar
-          state={state}
-          course={course}
-          onRefillHearts={handleRefill}
-          onOpenProfile={() => setShowProfile(true)}
-        />
+  return (
+    <>
+      <TopBar
+        state={state}
+        course={course}
+        onRefillHearts={handleRefill}
+        onOpenProfile={() => setShowProfile(true)}
+      />
+      {screen === 'results' && lastResult && lastRewards ? (
         <Results
           course={course}
           lesson={lesson}
@@ -128,24 +135,14 @@ export default function App() {
           onContinue={() => setScreen('home')}
           onHome={() => setScreen('home')}
         />
-      </>
-    )
-  }
-
-  return (
-    <>
-      <TopBar
-        state={state}
-        course={course}
-        onRefillHearts={handleRefill}
-        onOpenProfile={() => setShowProfile(true)}
-      />
-      <Home
-        state={state}
-        course={course}
-        onSelectCourse={handleSelectCourse}
-        onOpenLesson={handleOpenLesson}
-      />
+      ) : (
+        <Home
+          state={state}
+          course={course}
+          onSelectCourse={handleSelectCourse}
+          onOpenLesson={handleOpenLesson}
+        />
+      )}
       {showProfile && (
         <ProfileModal
           state={state}

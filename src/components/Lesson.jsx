@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
+import { CheckCircle2, Heart, X, XCircle } from 'lucide-react'
 import { buildExercises, evaluate, isEmptyAnswer } from '../lib/exercises'
 import { stopSpeak } from '../lib/speech'
+import { sounds } from '../lib/sound'
 import { ExerciseRenderer } from './exercises'
 
 function emptyAnswer(ex) {
@@ -28,8 +30,10 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
     setResult(res)
     setChecked(true)
     if (res.correct) {
+      sounds.correct()
       setStats((s) => ({ ...s, correct: s.correct + 1 }))
     } else {
+      sounds.wrong()
       setStats((s) => ({ ...s, wrong: s.wrong + 1 }))
       if (hearts > 0) setHearts(hearts - 1)
       if (ex.type === 'match') {
@@ -57,29 +61,34 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
     setResult(null)
   }
 
+  const progress = ((i + (checked ? 1 : 0)) / exercises.length) * 100
+
   return (
     <div className="min-h-full flex flex-col bg-duo-bg">
       {/* header */}
-      <div className="mx-auto w-full max-w-3xl px-4 pt-4 flex items-center gap-3">
+      <div className="mx-auto w-full max-w-4xl px-4 pt-5 flex items-center gap-3">
         <button
           onClick={onExit}
-          className="w-10 h-10 rounded-xl grid place-items-center text-duo-muted hover:bg-gray-100 text-xl"
+          className="w-10 h-10 rounded-xl grid place-items-center text-duo-muted hover:bg-gray-100"
           title="دەرچون"
         >
-          ✕
+          <X size={22} />
         </button>
         <div className="flex-1 h-4 rounded-full bg-gray-200 overflow-hidden">
           <div
             className="h-full bg-duo-green rounded-full transition-all duration-300"
-            style={{ width: `${((i + (checked ? 1 : 0)) / exercises.length) * 100}%` }}
+            style={{ width: `${progress}%` }}
           />
         </div>
-        <span className="font-extrabold text-duo-red flex items-center gap-1">❤️ {hearts}</span>
+        <span className="flex items-center gap-1 font-extrabold text-duo-red">
+          <Heart size={20} fill="currentColor" />
+          {hearts}
+        </span>
       </div>
 
       {/* body */}
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 flex-1">
-        <div className="animate-pop" key={ex.type + i}>
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 flex-1 flex items-center">
+        <div className="w-full animate-slide-up" key={ex.type + i}>
           <ExerciseRenderer
             ex={ex}
             answer={answer}
@@ -92,7 +101,7 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
 
       {/* footer */}
       <div
-        className={`sticky bottom-0 border-t-2 ${
+        className={`sticky bottom-0 border-t-2 transition-colors ${
           checked
             ? result?.correct
               ? 'bg-duo-green-soft border-duo-green'
@@ -103,25 +112,36 @@ export default function Lesson({ course, lesson, hearts, setHearts, onFinish, on
         <div className="mx-auto max-w-3xl px-4 py-4 flex items-center justify-between gap-4">
           {checked ? (
             <>
-              <div className="font-extrabold">
+              <div className="font-extrabold flex items-center gap-2">
                 {result?.correct ? (
-                  <span className="text-duo-green-dark">🎉 چاکی!</span>
+                  <span className="text-duo-green-dark flex items-center gap-2">
+                    <CheckCircle2 size={26} />
+                    چاکی!
+                  </span>
                 ) : (
-                  <div className="text-duo-red-dark">
-                    <div>هەڵەیە</div>
-                    <div className="text-sm font-bold text-duo-ink" dir="auto">
+                  <span className="text-duo-red-dark">
+                    <span className="flex items-center gap-2">
+                      <XCircle size={26} />
+                      هەڵەیە
+                    </span>
+                    <span className="block text-sm font-bold text-duo-ink mt-1" dir="auto">
                       وەڵامی ڕاست: {result?.correctAnswer}
-                    </div>
-                  </div>
+                    </span>
+                  </span>
                 )}
               </div>
-              <button onClick={handleNext} className={`btn-3d ${result?.correct ? 'btn-green' : 'btn-blue'}`}>
+              <button
+                onClick={handleNext}
+                className={`btn-3d ${result?.correct ? 'btn-green' : 'btn-blue'}`}
+              >
                 {isLast ? 'تەواوکردن' : 'بەردەوامبوون'}
               </button>
             </>
           ) : (
             <>
-              <button onClick={onExit} className="btn-3d btn-ghost">بازدان</button>
+              <button onClick={onExit} className="btn-3d btn-ghost">
+                بازدان
+              </button>
               <button
                 onClick={handleCheck}
                 disabled={isEmptyAnswer(ex, answer)}

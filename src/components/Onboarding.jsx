@@ -1,15 +1,34 @@
+import { Flame, Heart, Sparkles, Volume2 } from 'lucide-react'
 import { courses } from '../data/courses'
 
 export default function Onboarding({ onStart }) {
   return (
     <div className="min-h-full bg-gradient-to-b from-duo-green-soft via-duo-bg to-duo-bg">
-      <div className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
         <div className="text-center mb-10 animate-pop">
-          <div className="text-7xl mb-4">🦉</div>
+          <div className="text-8xl mb-4 animate-float">🦉</div>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-duo-ink mb-3">سۆرانینگۆ</h1>
           <p className="text-duo-muted text-lg">
             فێربوونی زمان بە شێوەی Duolingo — بە کوردی سۆرانی
           </p>
+          <div className="flex flex-wrap justify-center gap-3 mt-6 text-sm font-extrabold text-duo-muted">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-duo-line">
+              <Flame size={16} className="text-duo-orange" />
+              بەردەوامبوون
+            </span>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-duo-line">
+              <Heart size={16} className="text-duo-red" />
+              دڵەکان
+            </span>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-duo-line">
+              <Sparkles size={16} className="text-duo-purple" />
+              خاڵ و ئامانج
+            </span>
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-duo-line">
+              <Volume2 size={16} className="text-duo-blue" />
+              دەنگ و گوێگرتن
+            </span>
+          </div>
         </div>
 
         <h2 className="text-xl font-extrabold text-duo-ink mb-4">کۆرسەکەت هەڵبژێرە</h2>
